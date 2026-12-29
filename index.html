@@ -36,16 +36,215 @@
         height: 100%;
         background: linear-gradient(#5cc3f2, #d3f3ff);
       }
+      /* Tela de abertura: a arte da capa, o letreiro e nove hexágonos que batem um a um conforme o jogo carrega.
+         Vive aqui, e não no React, para aparecer antes de qualquer script. Sai por um furo hexagonal, como a cortina do jogo. */
+      @property --hole {
+        syntax: "<length>";
+        inherits: false;
+        initial-value: 0px;
+      }
+      #mgk-boot {
+        --u: min(1vw, 0.5571vh);
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        overflow: hidden;
+        background: linear-gradient(#3aa9ee, #55bdf2 34%);
+      }
+      #mgk-boot[data-out] {
+        pointer-events: none;
+        clip-path: polygon(
+          evenodd,
+          0 0,
+          100% 0,
+          100% 100%,
+          0 100%,
+          0 0,
+          calc(50% + var(--hole)) 50%,
+          calc(50% + var(--hole) * 0.5) calc(50% + var(--hole) * 0.866),
+          calc(50% - var(--hole) * 0.5) calc(50% + var(--hole) * 0.866),
+          calc(50% - var(--hole)) 50%,
+          calc(50% - var(--hole) * 0.5) calc(50% - var(--hole) * 0.866),
+          calc(50% + var(--hole) * 0.5) calc(50% - var(--hole) * 0.866),
+          calc(50% + var(--hole)) 50%
+        );
+        animation: boot-out 0.62s cubic-bezier(0.55, 0, 0.6, 1) both;
+      }
+      #mgk-boot img {
+        position: absolute;
+        opacity: 0;
+        transition: opacity 0.25s;
+        -webkit-user-drag: none;
+      }
+      #mgk-boot img[data-in] {
+        opacity: 1;
+      }
+      #mgk-boot .boot-art {
+        bottom: 0;
+        left: 50%;
+        width: max(100vw, 65vh);
+        translate: -50% 0;
+        -webkit-mask: linear-gradient(transparent, #000 4%);
+        mask: linear-gradient(transparent, #000 4%);
+        transform-origin: 50% 100%;
+        animation: boot-art 5s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+      }
+      #mgk-boot .boot-logo {
+        top: max(8%, 1.625rem);
+        left: 50%;
+        width: min(94vw, 96vh, 46.25rem);
+        translate: -50% 0;
+        rotate: -2deg;
+      }
+      #mgk-boot .boot-logo[data-in] {
+        animation: boot-logo 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) both;
+      }
+      #mgk-boot .boot-bar {
+        position: absolute;
+        bottom: max(calc(var(--u) * 3.6), env(safe-area-inset-bottom));
+        left: 50%;
+        display: flex;
+        gap: calc(var(--u) * 0.8);
+        padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 2.4);
+        border-radius: calc(var(--u) * 5);
+        background: #fff6e0;
+        box-shadow:
+          0 0 0 calc(var(--u) * 0.9) #2b1560,
+          0 calc(var(--u) * 1.8) 0 calc(var(--u) * 0.9) rgb(18 6 48 / 0.45);
+        translate: -50% 0;
+      }
+      #mgk-boot .boot-bar i {
+        position: relative;
+        width: calc(var(--u) * 6.4);
+        height: calc(var(--u) * 7.3);
+        background: #ecdfc6;
+        clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+      }
+      #mgk-boot .boot-bar i::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgb(255 255 255 / 0.38) 46%, transparent 46%) var(--c);
+        transform: scale(0);
+        transition: transform 0.28s cubic-bezier(0.3, 1.9, 0.5, 1);
+      }
+      #mgk-boot .boot-bar i[data-on]::after {
+        transform: none;
+      }
+      /* tela larga: a arte é quadrada, e o céu e a grama das bordas dela continuam no fundo */
+      @media (min-aspect-ratio: 4/5) {
+        #mgk-boot {
+          --u: min(0.62vw, 1.1vh);
+          --art: 82vh;
+          background: linear-gradient(#3aa9ee, #55bdf2 30%, #b9e8ff calc(100% - var(--art) * 0.37), #8ccf3c calc(100% - var(--art) * 0.345), #62ad28);
+        }
+        #mgk-boot::before {
+          content: "";
+          position: absolute;
+          inset: auto 0 0;
+          height: calc(var(--art) * 0.345);
+          background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='60' viewBox='0 0 168 60'%3E%3Cpath d='M28 1h56l28 29-28 29H28L0 30zM112 30h56' fill='none' stroke='%234c9220' stroke-opacity='.55' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") 50% 0 / calc(var(--art) * 0.42) auto;
+          -webkit-mask: linear-gradient(transparent, #000 45%);
+          mask: linear-gradient(transparent, #000 45%);
+        }
+        #mgk-boot .boot-art {
+          width: var(--art);
+          -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+        }
+        #mgk-boot .boot-logo {
+          top: 4%;
+          width: min(60vw, 84vh);
+        }
+      }
+      @media (min-aspect-ratio: 8/5) {
+        #mgk-boot {
+          --u: min(calc((92vw - 100vh) / 76), 1.1vh);
+          --art: 100vh;
+          --mid: calc((96vw - 100vh) / 2);
+        }
+        #mgk-boot .boot-art {
+          left: auto;
+          right: 4vw;
+          translate: none;
+        }
+        #mgk-boot .boot-logo {
+          top: 26%;
+          left: var(--mid);
+          width: min(92vw - 100vh, 100vh);
+        }
+        #mgk-boot .boot-bar {
+          bottom: 12vh;
+          left: var(--mid);
+        }
+      }
+      @keyframes boot-out {
+        from {
+          --hole: 0rem;
+        }
+        to {
+          --hole: 130vmax;
+        }
+      }
+      @keyframes boot-art {
+        from {
+          transform: scale(1.12);
+        }
+      }
+      @keyframes boot-logo {
+        from {
+          transform: translateY(-60%) scale(0.7);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #mgk-boot,
+        #mgk-boot * {
+          animation-duration: 0.01s !important;
+          transition-duration: 0.01s !important;
+        }
+      }
     </style>
-    <script type="module" crossorigin src="./assets/index-zKayWVmG.js"></script>
+    <script type="module" crossorigin src="./assets/index-CpYJ_hWB.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/react-CPDo44ce.js">
-    <link rel="modulepreload" crossorigin href="./assets/languages-XRetB35E.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-BuOuW46W.css">
+    <link rel="modulepreload" crossorigin href="./assets/languages-e17sMFJ1.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BJ9k-ToN.css">
   </head>
   <body>
-    <div id="mgk-boot" role="progressbar" aria-label="Hexcavate" style="position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#5cc3f2;color:#fff;font:800 28px/1.1 system-ui,sans-serif;text-align:center;transition:opacity .25s"><div style="padding:0 24px">Hexcavate</div><div style="width:min(70vw,280px);height:12px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden"><div id="mgk-boot-bar" style="height:100%;width:3%;background:#ffc12e;border-radius:8px;transition:width .2s"></div></div></div>
-    <script>window.__mgkBoot=function(p,d){var b=document.getElementById("mgk-boot-bar"),e=document.getElementById("mgk-boot");if(b)b.style.width=Math.max(3,Math.round(p*100))+"%";if(e)e.setAttribute("aria-valuenow",Math.round(p*100));if(d&&e){e.style.opacity="0";e.style.pointerEvents="none";setTimeout(function(){e.remove()},260)}}</script>
-
+    <!-- o id é o que o @magikon/studio procura: com ele aqui, a tela padrão do motor não entra -->
+    <div id="mgk-boot" role="progressbar" aria-label="Hexcavate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <img class="boot-art" alt="" draggable="false" src="./assets/art-CPE5CsA5.webp" onload="this.dataset.in = 1" />
+      <img class="boot-logo" alt="" draggable="false" src="./assets/logo-D660YsBQ.webp" onload="this.dataset.in = 1" />
+      <div class="boot-bar">
+        <i style="--c: #7be83f"></i><i style="--c: #b5e23c"></i><i style="--c: #ffd745"></i><i style="--c: #f9a63c"></i><i style="--c: #ff7350"></i><i style="--c: #f4569b"></i
+        ><i style="--c: #b06cf5"></i><i style="--c: #7f7bff"></i><i style="--c: #45b9ff"></i>
+      </div>
+    </div>
+    <script>
+      // O carregamento real só diz até onde ir; os hexágonos chegam lá um por vez, e a tela só abre depois do último.
+      (function () {
+        var box = document.getElementById("mgk-boot");
+        var pips = box.querySelectorAll("i");
+        var on = 0;
+        var goal = 1;
+        var done = false;
+        var timer = setInterval(function () {
+          if (on < goal) return void (pips[on++].dataset.on = 1);
+          if (!done || on < pips.length) return;
+          clearInterval(timer);
+          setTimeout(function () {
+            box.dataset.out = 1;
+            setTimeout(function () {
+              box.remove();
+            }, 640);
+          }, 220);
+        }, 85);
+        window.__mgkBoot = function (p, end) {
+          goal = Math.max(goal, Math.round(p * pips.length));
+          done = done || !!end;
+          box.setAttribute("aria-valuenow", Math.round(p * 100));
+        };
+      })();
+    </script>
     <div id="root"></div>
   </body>
 </html>
